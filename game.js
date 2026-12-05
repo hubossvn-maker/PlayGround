@@ -40,7 +40,18 @@ function update(dt){
   if(jump&&player.on){player.vy=-520;player.on=false;beep(180,.12)}
   player.vy+=1250*dt;
   player.x+=player.vx*dt;player.y+=player.vy*dt;
+  // Wall shimming: hold toward a temple wall to cling and slide sideways along it.
   player.x=Math.max(-330,Math.min(330,player.x));
+  const atLeftWall=player.x<=-330;
+  const atRightWall=player.x>=330;
+  if(atLeftWall&&(left||touch.left)&&player.vy>0){
+    player.vy=Math.min(player.vy,95);
+    player.face=-1;
+  }
+  if(atRightWall&&(right||touch.right)&&player.vy>0){
+    player.vy=Math.min(player.vy,95);
+    player.face=1;
+  }
   player.on=false;
   platforms.forEach(p=>{if(p.moving)p.x=p.sx+Math.sin(elapsed*p.phase*.12)*45; const px=p.x,py=p.y;
     if(player.vy>=0&&player.x+player.w*.45>px&&player.x-player.w*.45<px+p.w&&player.y+player.h/2>=py&&player.y+player.h/2<=py+p.h+22&&player.y-player.h/2<py){player.y=py-player.h/2;player.vy=0;player.on=true}

@@ -59,7 +59,13 @@ function update(dt){
   coins.forEach(c=>{if(!c.got&&Math.hypot(player.x-c.x,(player.y-c.y))<34){c.got=true;player.coins++;beep(520+c.spin*10,.1)}});
   const bottomLimit=camY+H*.68;
   if(player.y>bottomLimit+120){player.death=true;shake=12;beep(80,.35);setTimeout(()=>{if(player.death){reset();camY=0}},700)}
-  const target=-player.y-H*.34;if(target<camY)camY+=(target-camY)*Math.min(1,dt*3);
+  // Camera follows upward climbs smoothly, while staying relaxed during downward falls.
+  const target=-player.y-H*.34;
+  if(target<camY){
+    camY+=(target-camY)*Math.min(1,dt*1.8);
+  }else if(player.vy>0){
+    camY+=(target-camY)*Math.min(1,dt*.35);
+  }
   camY=Math.min(camY,0);camY=Math.max(camY,-4000);
   if(shake>0)shake*=.88;
   if(player.y<-4350){started=false;showWin()}
